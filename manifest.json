@@ -1,0 +1,26 @@
+{
+    "manifest_version": 3,
+    "name": "NicoVideoBlocker",
+    "version": "1.0",
+    "description": "Block specific channels on NicoVideo and hide them from search results.",
+    "permissions": [
+        "storage"
+    ],
+    "host_permissions": [
+        "*://*.nicovideo.jp/*"
+    ],
+    "action": {
+        "default_popup": "popup.html"
+    },
+    "content_scripts": [
+        {
+            "matches": [
+                "*://*.nicovideo.jp/*"
+            ],
+            "js": [
+                "content.js"
+            ],
+            "run_at": "document_end"
+        }
+    ]
+}

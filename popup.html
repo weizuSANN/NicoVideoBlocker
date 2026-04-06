@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <meta charset="UTF-8">
+  <style>
+    body {
+      width: 320px;
+      padding: 12px;
+      font-family: "Segoe UI", sans-serif;
+      font-size: 14px;
+      color: #333;
+    }
+
+    h3 {
+      margin: 0 0 8px 0;
+      font-size: 16px;
+      border-bottom: 2px solid #ddd;
+      padding-bottom: 8px;
+    }
+
+    .section {
+      margin-bottom: 20px;
+    }
+
+    .input-group {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    input[type="text"] {
+      flex: 1;
+      padding: 6px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+    }
+
+    button.add-btn {
+      padding: 6px 12px;
+      background-color: #007bff;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    button.add-btn:hover {
+      background-color: #0056b3;
+    }
+
+    .settings {
+      margin-bottom: 12px;
+      padding: 8px;
+      background: #f9f9f9;
+      border-radius: 4px;
+    }
+
+    .checkbox-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      font-weight: 500;
+      font-size: 13px;
+    }
+
+    ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      max-height: 150px;
+      overflow-y: auto;
+      border: 1px solid #eee;
+      border-radius: 4px;
+    }
+
+    li {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 8px;
+      border-bottom: 1px solid #eee;
+      background: #fff;
+      font-size: 13px;
+    }
+
+    li:nth-child(even) {
+      background: #fcfcfc;
+    }
+
+    li button {
+      padding: 2px 6px;
+      margin-left: 8px;
+      background-color: #ff4d4d;
+      color: white;
+      border: none;
+      border-radius: 3px;
+      cursor: pointer;
+      font-size: 11px;
+    }
+
+    li button:hover {
+      background-color: #cc0000;
+    }
+
+    .empty-msg {
+      padding: 10px;
+      text-align: center;
+      color: #888;
+      font-style: italic;
+      font-size: 12px;
+    }
+
+    h4 {
+      margin: 0 0 8px 0;
+      font-size: 14px;
+      color: #555;
+    }
+  </style>
+</head>
+
+<body>
+  <h3>NicoVideo Blocker</h3>
+
+  <div class="settings">
+    <label class="checkbox-label">
+      <input type="checkbox" id="blockAnonymous"> Block Guest/Anonymous
+    </label>
+  </div>
+
+  <div class="section">
+    <h4>Blocked Users/Channels</h4>
+    <div class="input-group">
+      <input type="text" id="channelInput" placeholder="User ID or Name">
+      <button id="addChannelBtn" class="add-btn">Add</button>
+    </div>
+    <ul id="channelList"></ul>
+  </div>
+
+  <div class="section">
+    <h4>Mute Words (Title Block)</h4>
+    <div class="input-group">
+      <input type="text" id="wordInput" placeholder="Keyword to block">
+      <button id="addWordBtn" class="add-btn">Add</button>
+    </div>
+    <ul id="wordList"></ul>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+
+</html>

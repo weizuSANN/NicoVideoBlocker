@@ -1,0 +1,37 @@
+{
+    "manifest_version": 3,
+    "name": "NicoVideoBlocker",
+    "version": "1.1.0",
+    "description": "Block specific channels, users, and mute words on NicoVideo.",
+    "permissions": [
+        "storage"
+    ],
+    "host_permissions": [
+        "*://*.nicovideo.jp/*"
+    ],
+    "action": {
+        "default_popup": "popup.html"
+    },
+    "content_scripts": [
+        {
+            "matches": [
+                "*://*.nicovideo.jp/*"
+            ],
+            "js": [
+                "content.js"
+            ],
+            "run_at": "document_end"
+        }
+    ],
+    "browser_specific_settings": {
+        "gecko": {
+            "id": "nicovideoblocker@local.extension",
+            "strict_min_version": "109.0",
+            "data_collection_permissions": {
+                "required": [
+                    "none"
+                ]
+            }
+        }
+    }
+}

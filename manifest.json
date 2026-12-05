@@ -1,8 +1,8 @@
 {
     "manifest_version": 3,
     "name": "NicoVideoBlocker",
-    "version": "1.0",
-    "description": "Block specific channels on NicoVideo and hide them from search results.",
+    "version": "1.1.0",
+    "description": "Block specific channels, users, and mute words on NicoVideo.",
     "permissions": [
         "storage"
     ],

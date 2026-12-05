@@ -1,4 +1,39 @@
 document.addEventListener('DOMContentLoaded', () => {
+    const isFirefoxApi = typeof browser !== 'undefined' && Boolean(browser.storage);
+    const storageApi = isFirefoxApi ? browser.storage : (typeof chrome !== 'undefined' ? chrome.storage : null);
+
+    function storageGet(keys) {
+        if (!storageApi) return Promise.resolve({});
+        if (isFirefoxApi) {
+            return storageApi.local.get(keys).then((res) => res || {}).catch(() => ({}));
+        }
+        return new Promise((resolve) => {
+            try {
+                storageApi.local.get(keys, (result) => {
+                    resolve(result || {});
+                });
+            } catch (e) {
+                resolve({});
+            }
+        });
+    }
+
+    function storageSet(items) {
+        if (!storageApi) return Promise.resolve();
+        if (isFirefoxApi) {
+            return storageApi.local.set(items).catch(() => {});
+        }
+        return new Promise((resolve) => {
+            try {
+                storageApi.local.set(items, () => {
+                    resolve();
+                });
+            } catch (e) {
+                resolve();
+            }
+        });
+    }
+
     const channelInput = document.getElementById('channelInput');
     const addChannelBtn = document.getElementById('addChannelBtn');
     const channelList = document.getElementById('channelList');
@@ -8,89 +43,125 @@ document.addEventListener('DOMContentLoaded', () => {
     const wordList = document.getElementById('wordList');
 
     const blockAnonymousCheckbox = document.getElementById('blockAnonymous');
+    const autoFillPagesCheckbox = document.getElementById('autoFillPages');
 
-    // Load everything
     function loadSettings() {
-        chrome.storage.local.get(['blockedChannels', 'muteWords', 'blockAnonymous'], (result) => {
-            const channels = result.blockedChannels || [];
-            const words = result.muteWords || [];
-            const blockAnon = result.blockAnonymous !== undefined ? result.blockAnonymous : true;
+        storageGet(['blockedChannels', 'muteWords', 'blockAnonymous', 'autoFillPages']).then((result) => {
+            const channels = Array.isArray(result.blockedChannels) ? result.blockedChannels : [];
+            const words = Array.isArray(result.muteWords) ? result.muteWords : [];
+            const blockAnon = result.blockAnonymous !== undefined ? Boolean(result.blockAnonymous) : false;
+            const autoFill = result.autoFillPages !== undefined ? Boolean(result.autoFillPages) : true;
 
             blockAnonymousCheckbox.checked = blockAnon;
+            autoFillPagesCheckbox.checked = autoFill;
             renderList(channelList, channels, removeChannel);
             renderList(wordList, words, removeWord);
         });
     }
 
-    // Generic Render List
     function renderList(listEl, items, removeFn) {
-        listEl.innerHTML = '';
+        while (listEl.firstChild) {
+            listEl.removeChild(listEl.firstChild);
+        }
+
         if (items.length === 0) {
-            listEl.innerHTML = '<li class="empty-msg">None</li>';
+            const emptyLi = document.createElement('li');
+            emptyLi.className = 'empty-msg';
+            emptyLi.textContent = 'None';
+            listEl.appendChild(emptyLi);
             return;
         }
+
         items.forEach((item) => {
             const li = document.createElement('li');
-            li.textContent = item;
+            const labelSpan = document.createElement('span');
+            labelSpan.textContent = item;
+
             const removeBtn = document.createElement('button');
             removeBtn.textContent = 'X';
-            removeBtn.onclick = () => removeFn(item);
+            removeBtn.type = 'button';
+            removeBtn.addEventListener('click', () => removeFn(item));
+
+            li.appendChild(labelSpan);
             li.appendChild(removeBtn);
             listEl.appendChild(li);
         });
     }
 
     // --- Channels ---
-    addChannelBtn.onclick = () => {
+    function addChannel() {
         const channel = channelInput.value.trim();
-        if (channel) {
-            chrome.storage.local.get(['blockedChannels'], (result) => {
-                const channels = result.blockedChannels || [];
-                if (!channels.includes(channel)) {
-                    channels.push(channel);
-                    chrome.storage.local.set({ blockedChannels: channels }, () => {
-                        loadSettings();
-                        channelInput.value = '';
-                    });
-                }
-            });
+        if (!channel) return;
+        storageGet(['blockedChannels']).then((result) => {
+            const channels = Array.isArray(result.blockedChannels) ? result.blockedChannels : [];
+            if (!channels.includes(channel)) {
+                channels.push(channel);
+                storageSet({ blockedChannels: channels }).then(() => {
+                    loadSettings();
+                    channelInput.value = '';
+                });
+            } else {
+                channelInput.value = '';
+            }
+        });
+    }
+
+    addChannelBtn.addEventListener('click', addChannel);
+    channelInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            addChannel();
         }
-    };
+    });
 
     function removeChannel(val) {
-        chrome.storage.local.get(['blockedChannels'], (result) => {
-            chrome.storage.local.set({ blockedChannels: (result.blockedChannels || []).filter(c => c !== val) }, loadSettings);
+        storageGet(['blockedChannels']).then((result) => {
+            const channels = Array.isArray(result.blockedChannels) ? result.blockedChannels : [];
+            storageSet({ blockedChannels: channels.filter((c) => c !== val) }).then(loadSettings);
         });
     }
 
     // --- Words ---
-    addWordBtn.onclick = () => {
+    function addWord() {
         const word = wordInput.value.trim();
-        if (word) {
-            chrome.storage.local.get(['muteWords'], (result) => {
-                const words = result.muteWords || [];
-                if (!words.includes(word)) {
-                    words.push(word);
-                    chrome.storage.local.set({ muteWords: words }, () => {
-                        loadSettings();
-                        wordInput.value = '';
-                    });
-                }
-            });
-        }
-    };
-
-    function removeWord(val) {
-        chrome.storage.local.get(['muteWords'], (result) => {
-            chrome.storage.local.set({ muteWords: (result.muteWords || []).filter(w => w !== val) }, loadSettings);
+        if (!word) return;
+        storageGet(['muteWords']).then((result) => {
+            const words = Array.isArray(result.muteWords) ? result.muteWords : [];
+            if (!words.includes(word)) {
+                words.push(word);
+                storageSet({ muteWords: words }).then(() => {
+                    loadSettings();
+                    wordInput.value = '';
+                });
+            } else {
+                wordInput.value = '';
+            }
         });
     }
 
-    // Toggle Anonymous setting
-    blockAnonymousCheckbox.onchange = (e) => {
-        const isChecked = e.target.checked;
-        chrome.storage.local.set({ blockAnonymous: isChecked });
-    };
+    addWordBtn.addEventListener('click', addWord);
+    wordInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            addWord();
+        }
+    });
+
+    function removeWord(val) {
+        storageGet(['muteWords']).then((result) => {
+            const words = Array.isArray(result.muteWords) ? result.muteWords : [];
+            storageSet({ muteWords: words.filter((w) => w !== val) }).then(loadSettings);
+        });
+    }
+
+    // Toggle settings
+    blockAnonymousCheckbox.addEventListener('change', (e) => {
+        storageSet({ blockAnonymous: e.target.checked });
+    });
+
+    autoFillPagesCheckbox.addEventListener('change', (e) => {
+        storageSet({ autoFillPages: e.target.checked });
+    });
 
     loadSettings();
 });
